@@ -1,0 +1,53 @@
+{
+    "details": {
+        "author": "Cocco",
+        "name": "Cotton Candy",
+        "description": "",
+        "layout": 0,
+        "renderer": 0,
+        "schema": 1,
+        "style": 1
+    },
+    "blur": {
+        "blurEnabled": false,
+        "blurRadius": 1.0,
+        "blurSpeed": 0.3
+    },
+    "colors": {
+        "backgroundColor": "FAF6FFFF",
+        "borderColor": "5E3F8CFF",
+        "buttonActivatedColor": "FF9ECFFF",
+        "buttonActiveForeground": "5E3F8CFF",
+        "buttonBackgroundColor": "C4A9F3FF",
+        "buttonDisabledColor": "5E3F8C22",
+        "buttonDisabledForeground": "7A639EFF",
+        "buttonForegroundColor": "5E3F8CFF",
+        "buttonHoveredColor": "FF9ECFFF",
+        "buttonHoveredForeground": "5E3F8CFF",
+        "checkboxBackgroundColor": "C4A9F355",
+        "checkboxCheckmarkColor": "5E3F8CFF",
+        "checkboxForegroundColor": "5E3F8CFF",
+        "disabledColor": "9B8BB5FF",
+        "foregroundColor": "5E3F8CFF",
+        "searchedColor": "D6337FFF",
+        "frameBackground": "C4A9F366",
+        "titleBackgroundColor": "7B4FB8FF",
+        "titleForegroundColor": "FFFFFFFF"
+    },
+    "other": {
+        "borderSize": 0.0,
+        "font": "PatrickHand",
+        "fontSize": 20.0,
+        "framePadding": 3.0,
+        "frameRounding": 4.0,
+        "horizontalInnerSpacing": 8.0,
+        "horizontalSpacing": 12.0,
+        "indentSpacing": 25.0,
+        "uiScale": 1.0,
+        "verticalInnerSpacing": 6.0,
+        "verticalSpacing": 2.0,
+        "windowMargin": 6.0,
+        "windowPadding": 6.0,
+        "windowRounding": 0.0
+    }
+}
