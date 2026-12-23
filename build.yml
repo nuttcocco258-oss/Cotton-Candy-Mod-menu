@@ -1,0 +1,43 @@
+name: Compilar Cotton Candy
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows, os: windows-latest, config: RelWithDebInfo }
+          - { name: Android32, os: ubuntu-latest, target: Android32, config: Release }
+          - { name: Android64, os: ubuntu-latest, target: Android64, config: Release }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bajar el código base y ponerle el estilo
+        shell: bash
+        run: |
+          git clone --recursive https://git.eclipse.menu/EclipseMenu/EclipseMenu.git base
+          python apply.py base
+      - uses: geode-sdk/build-geode-mod@main
+        with:
+          path: base
+          bindings: EclipseMenu/bindings
+          bindings-ref: main
+          combine: true
+          target: ${{ matrix.target }}
+          build-config: ${{ matrix.config }}
+
+  package:
+    name: Juntar en un solo .geode
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: geode-sdk/build-geode-mod/combine@main
+        id: build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cotton Candy
+          path: ${{ steps.build.outputs.build-output }}
