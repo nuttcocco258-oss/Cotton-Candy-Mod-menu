@@ -18,6 +18,8 @@
 - Al pasar el ratón por un módulo, aparece un contorno rosa.
 - La flechita de la derecha, cuando la hay, abre sus opciones.
 
+- En PC, con el menú abierto, hay un cursor dibujado y animado.
+
 ## 4. Noclip
 Está en la ventana **Player**. En sus opciones:
 
@@ -27,7 +29,7 @@ Está en la ventana **Player**. En sus opciones:
 | Color | Color del tinte | Rosa |
 | Opacity | Fuerza del tinte | 35 |
 | Time | Segundos que tarda en apagarse | 0.35 |
-| Marcar asesino | Rodea el objeto que te habría matado | Encendido |
+| Ver hitbox al morir | Muestra 0,5 s las hitboxes cercanas: peligros en rojo, bloques en azul, orbes y portales en amarillo, tu icono en verde | Encendido |
 
 Si ya usabas la versión anterior, tus valores guardados se respetan.
 
@@ -36,9 +38,9 @@ Edita `extra/cottoncandy.json` y vuelve a compilar. Los colores son `RRGGBBAA`.
 
 | Clave | Qué pinta | Actual |
 |---|---|---|
-| titleBackgroundColor | Fondo de los títulos | 7B4FB8FF (morado) |
+| titleBackgroundColor | Fondo de los títulos | 6A3DB5FF (morado) |
 | titleForegroundColor | Letras de los títulos | FFFFFFFF (blanco) |
-| backgroundColor | Fondo de las ventanas | FAF6FFFF |
+| backgroundColor | Fondo de las ventanas | FBF5FFFF |
 | foregroundColor | Texto de los módulos | 5E3F8CFF |
 
 Los colores de la casilla y del marco están al principio de `extra/cc_doodle.hpp`.

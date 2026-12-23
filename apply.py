@@ -43,6 +43,7 @@ edit(megahack, r"ImGui::GetWindowDrawList\(\)->AddRectFilled\([^;]*;",
 # triángulo de opciones -> flechita chueca
 edit(megahack, r"ImGui::GetWindowDrawList\(\)->AddTriangleFilled\([^;]*;",
      """auto dl = ImGui::GetWindowDrawList();
+        dl->AddTriangleFilled(ImVec2(left, top), ImVec2(right, (top + bottom) / 2), ImVec2(left, bottom), cottoncandy::LILAC);
         cottoncandy::line(dl, ImVec2(left, top), ImVec2(right, (top + bottom) / 2), 2.f * scale);
         cottoncandy::line(dl, ImVec2(right, (top + bottom) / 2), ImVec2(left, bottom), 2.f * scale);
         cottoncandy::line(dl, ImVec2(left, bottom), ImVec2(left, top), 2.f * scale);
@@ -64,35 +65,67 @@ edit(theme, r"void Theme::endWindow\(\) const \{", "void Theme::endWindow() cons
 noclip = root / "src/hacks/Player/Noclip.cpp"
 # tint encendido, rosa, suave
 edit(noclip, 'config::setIfEmpty("player.noclip.opacity", 90.f);',
-     'config::setIfEmpty("player.noclip.opacity", 35.f);\n            config::setIfEmpty("player.noclip.tint", true);\n            config::setIfEmpty("Marcar asesino", true);')
+     'config::setIfEmpty("player.noclip.opacity", 35.f);\n            config::setIfEmpty("player.noclip.tint", true);\n            config::setIfEmpty("Ver hitbox al morir", true);')
 edit(noclip, 'config::setIfEmpty("player.noclip.time", 0.f);', 'config::setIfEmpty("player.noclip.time", 0.35f);')
 edit(noclip, 'config::setIfEmpty("player.noclip.color", gui::Colors::RED);',
      'config::setIfEmpty("player.noclip.color", gui::Color(1.f, 0.43f, 0.71f));')
 edit(noclip, 'options->addToggle("player.noclip.tint");',
-     'options->addToggle("player.noclip.tint");\n                   options->addToggle("Marcar asesino");')
-# garabato sobre el objeto que te habría matado (solo al empezar a tocarlo)
+     'options->addToggle("player.noclip.tint");\n                   options->addToggle("Ver hitbox al morir");')
+# hitboxes por un momento cuando noclip te salva (solo al empezar a tocar)
 edit(noclip, "fields->m_wouldDieFrame = true;\n", """if (object && m_objectLayer && !fields->m_wouldDieFrame && !fields->m_deadLastFrame
-                    && config::get<bool>("Marcar asesino", true)) {
+                    && config::get<bool>("Ver hitbox al morir", true)) {
+                    constexpr int tag = 434301;
+                    m_objectLayer->removeChildByTag(tag);
                     auto draw = cocos2d::CCDrawNode::create();
-                    auto center = object->getPosition();
-                    cocos2d::CCPoint previous;
-                    for (int i = 0; i <= 28; i++) {
-                        float angle = i * 0.5f;
-                        float radius = 18.f + (i % 3) * 2.f;
-                        cocos2d::CCPoint p = { center.x + std::cos(angle) * radius, center.y + std::sin(angle) * radius };
-                        if (i) draw->drawSegment(previous, p, 1.3f, { 1.f, 0.35f, 0.65f, 1.f });
-                        previous = p;
+                    auto rect = [draw](cocos2d::CCRect const& r, cocos2d::ccColor4F color) {
+                        cocos2d::CCPoint a = { r.getMinX(), r.getMinY() }, b = { r.getMaxX(), r.getMinY() };
+                        cocos2d::CCPoint c = { r.getMaxX(), r.getMaxY() }, d = { r.getMinX(), r.getMaxY() };
+                        draw->drawSegment(a, b, .7f, color);
+                        draw->drawSegment(b, c, .7f, color);
+                        draw->drawSegment(c, d, .7f, color);
+                        draw->drawSegment(d, a, .7f, color);
+                    };
+                    // todas las hitboxes cercanas: rojo = peligro, azul = bloques, amarillo = orbes, portales, etc.
+                    for (auto obj : geode::cocos::CCArrayExt<GameObject*>(m_objects)) {
+                        if (!obj || !m_player1) continue;
+                        auto type = obj->m_objectType;
+                        if (type == GameObjectType::Decoration || type == GameObjectType::Modifier) continue;
+                        auto center = obj->getPosition();
+                        if (std::abs(center.x - m_player1->getPositionX()) > 700.f) continue;
+                        if (std::abs(center.y - m_player1->getPositionY()) > 450.f) continue;
+
+                        cocos2d::ccColor4F color = { 1.f, 0.85f, 0.2f, 1.f };
+                        if (type == GameObjectType::Hazard || type == GameObjectType::AnimatedHazard) color = { 1.f, 0.15f, 0.2f, 1.f };
+                        else if (type == GameObjectType::Solid || type == GameObjectType::Slope) color = { 0.2f, 0.65f, 1.f, 1.f };
+
+                        float radius = obj->m_objectRadius * std::max(obj->getScaleX(), obj->getScaleY());
+                        if (radius <= 0.f) {
+                            rect(obj->getObjectRect(), color);
+                            continue;
+                        }
+                        cocos2d::CCPoint previous = { center.x + radius, center.y };
+                        for (int i = 1; i <= 24; i++) {
+                            float angle = i * 0.26179939f;
+                            cocos2d::CCPoint q = { center.x + std::cos(angle) * radius, center.y + std::sin(angle) * radius };
+                            draw->drawSegment(previous, q, .7f, color);
+                            previous = q;
+                        }
                     }
+                    // tu icono: verde
+                    cocos2d::ccColor4F green = { 0.2f, 1.f, 0.6f, 1.f };
+                    if (m_player1) rect(m_player1->getObjectRect(), green);
+                    if (m_player2 && m_player2->isVisible()) rect(m_player2->getObjectRect(), green);
+                    draw->setTag(tag);
                     m_objectLayer->addChild(draw, 10000);
                     draw->runAction(cocos2d::CCSequence::create(
-                        cocos2d::CCDelayTime::create(0.8f), cocos2d::CCRemoveSelf::create(), nullptr));
+                        cocos2d::CCDelayTime::create(0.5f), cocos2d::CCRemoveSelf::create(), nullptr));
                 }
                 fields->m_wouldDieFrame = true;
 """)
 # tint nuevo: misma fuerza siempre, se apaga suave y el color cambia al instante
 edit(noclip, r'if \(config::get<bool>\("player\.noclip\.tint", false\) && fields->m_noclipTint && !m_hasCompletedLevel[\s\S]*?(?=PlayLayer::postUpdate\(dt\);)',
      """if (auto tint = fields->m_noclipTint) {
-                if (fields->m_wouldDie) fields->m_tintOpacity = 1.f;
+                if (fields->m_wouldDie) fields->m_tintOpacity = std::min(1.f, fields->m_tintOpacity + std::max(static_cast<float>(dt) / 0.12f, 0.3f));
                 else {
                     float time = config::get<double>("player.noclip.time", 0.35);
                     fields->m_tintOpacity = std::max(0.f, fields->m_tintOpacity - dt / std::max(time, 0.05f));
