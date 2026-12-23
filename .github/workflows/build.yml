@@ -24,8 +24,6 @@ jobs:
       - uses: geode-sdk/build-geode-mod@main
         with:
           path: base
-          bindings: EclipseMenu/bindings
-          bindings-ref: main
           combine: true
           target: ${{ matrix.target }}
           build-config: ${{ matrix.config }}
